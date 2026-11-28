@@ -5,7 +5,23 @@ import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import type * as TS from "typescript";
 
-const ts: typeof TS = createRequire(join(process.cwd(), "package.json"))("typescript");
+function loadCompiler(): typeof TS {
+	const load = createRequire(join(process.cwd(), "package.json"));
+	for (const name of ["typescript", "@typescript/typescript6"]) {
+		try {
+			const mod = load(name);
+			if (typeof mod.createSourceFile === "function") return mod;
+		} catch {}
+	}
+	console.error(
+		"strip-comments: no TypeScript compiler API found from this folder.\n" +
+			"TypeScript 7 and later do not ship it in the typescript package.\n" +
+			"Install the one that does, next to it: bun add -d @typescript/typescript6",
+	);
+	process.exit(2);
+}
+
+const ts = loadCompiler();
 
 const EXT = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 

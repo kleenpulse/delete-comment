@@ -60,7 +60,7 @@ This skill makes the agent read each comment in an area, sort it into one of fou
 4. Lint must be clean apart from the new rule. Then seed the ratchet: `bun run lint --suppress-rule local/no-comments`. This writes `eslint-suppressions.json`. Commit it.
 5. Add `"lint:prune": "eslint --prune-suppressions"` to `package.json`. CI keeps running plain `lint`. ESLint 9.24+ fails it both when a file gains a comment and when a fixed one isn't pruned.
 6. Scaffold `docs/adr/`: `README.md` (how to find and write ADRs, plus an index with an **Applies to** column), `0000-template.md` (from `references/adr-template.md`), and `0001-no-code-comments.md` (the ban, the allowlist, the ratchet, the exemptions).
-7. Estimate the payoff: `bun <skill>/scripts/strip-comments.ts --dry <folders…> --ignore <vendored/>`. It prints the comment count (it should equal the suppressions total) and the lines that would be shed.
+7. Estimate the payoff: `bun <skill>/scripts/strip-comments.ts --dry <folders…> --ignore <vendored/>`. It prints the comment count (it should equal the suppressions total) and the lines that would be shed. The script loads the TypeScript compiler API from the project it runs in: the `typescript` package up to version 6, or `@typescript/typescript6` when the project is on TypeScript 7, which no longer ships that API (`bun add -d @typescript/typescript6`).
 
 ### Each area (one PR)
 
