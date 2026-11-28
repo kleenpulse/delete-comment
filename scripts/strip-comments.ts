@@ -245,16 +245,29 @@ function expand(paths: string[], ignore: string[]): string[] {
 
 function main() {
 	const args = process.argv.slice(2);
-	const dry = args.includes("--dry");
-	const json = args.includes("--json");
+	const usage = "usage: bun strip-comments.ts [--dry|--dry-run] [--json] [--ignore <prefix>]... <file|dir>...";
+	let dry = false;
+	let json = false;
 	const ignore: string[] = [];
 	const paths: string[] = [];
 	for (let i = 0; i < args.length; i++) {
-		if (args[i] === "--ignore") ignore.push(args[++i]);
-		else if (!args[i].startsWith("--")) paths.push(args[i]);
+		const arg = args[i];
+		if (arg === "--dry" || arg === "--dry-run") dry = true;
+		else if (arg === "--json") json = true;
+		else if (arg === "--ignore") {
+			const prefix = args[++i];
+			if (prefix === undefined) {
+				console.error(`--ignore needs a prefix\n${usage}`);
+				process.exit(2);
+			}
+			ignore.push(prefix);
+		} else if (arg.startsWith("-")) {
+			console.error(`unknown flag: ${arg}\n${usage}`);
+			process.exit(2);
+		} else paths.push(arg);
 	}
 	if (!paths.length) {
-		console.error("usage: bun strip-comments.ts [--dry] [--json] [--ignore <prefix>]... <file|dir>...");
+		console.error(usage);
 		process.exit(2);
 	}
 	const skipped: string[] = [];
